@@ -128,13 +128,41 @@ function renderChapters(course, year, subject, teacher) {
     chapter => renderLectures(course, year, subject, chapter, teacher),
     () => renderTeachers(course, year, subject));
 }
+function isLectureVisible(lecture) {
+  const status = String(lecture.status || "published").trim().toLowerCase();
+  if (status === "draft") return false;
+
+  const now = new Date();
+  if (status === "scheduled") {
+    if (!lecture.scheduleAt) return false;
+    const scheduledAt = new Date(lecture.scheduleAt);
+    return !Number.isNaN(scheduledAt.getTime()) && scheduledAt <= now;
+  }
+
+  if (lecture.publishDate) {
+    const dateValue = String(lecture.publishDate).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      if (dateValue > today) return false;
+    } else {
+      const publishAt = new Date(dateValue);
+      if (!Number.isNaN(publishAt.getTime()) && publishAt > now) return false;
+    }
+  }
+  return true;
+}
+
 function renderLectures(course, year, subject, chapter, teacher) {
   const grid = byId("course-grid");
   if (!grid) return;
   const heading = byId("page-title");
   const count = byId("course-count");
   const back = byId("back-btn");
-  const lectures = (chapter.lectures || []).filter(l => l.status !== "draft" && (!l.publishDate || new Date(l.publishDate) <= new Date()));
+  // Keep date-only publish dates in the student's local calendar. JavaScript parses
+  // YYYY-MM-DD as UTC midnight, which can hide a lecture until 05:30 in India
+  // even when its publish date is today.
+  const lectures = (chapter.lectures || []).filter(isLectureVisible);
+
   if (heading) heading.textContent = `${chapter.name || chapter.title || "Chapter"} / Lectures`;
   if (count) count.textContent = `${lectures.length} lectures`;
   if (back) {
