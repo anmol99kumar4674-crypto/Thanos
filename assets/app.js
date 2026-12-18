@@ -210,7 +210,8 @@ function renderInlinePlayer(lecture, course, year, subject, chapter, teacher) {
         <div><span class="eyebrow">NOW PLAYING</span><h2>${esc(lecture.title || lecture.name || "Lecture")}</h2></div>
         <span class="player-live">Lecture</span>
       </div>
-      <div class="inline-player-frame">
+      <div class="inline-player-frame" id="lecture-player-frame">
+        <button type="button" class="player-fullscreen-btn" id="lecture-fullscreen" aria-label="Enter full screen" title="Full screen">⛶ <span>Full screen</span></button>
         <div class="player-loading" id="player-loading" role="status" aria-live="polite">
           <span class="player-spinner" aria-hidden="true"></span>
           <strong>Video loading…</strong>
@@ -232,6 +233,32 @@ function renderInlinePlayer(lecture, course, year, subject, chapter, teacher) {
   const loading = byId("player-loading");
   const frame = grid.querySelector(".player-embed");
   const video = grid.querySelector("video");
+  const playerFrame = byId("lecture-player-frame");
+  const fullscreenBtn = byId("lecture-fullscreen");
+  if (fullscreenBtn && playerFrame) {
+    fullscreenBtn.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          return;
+        }
+        if (video && typeof video.webkitEnterFullscreen === "function") {
+          video.webkitEnterFullscreen();
+        } else if (playerFrame.requestFullscreen) {
+          await playerFrame.requestFullscreen();
+        } else if (playerFrame.webkitRequestFullscreen) {
+          playerFrame.webkitRequestFullscreen();
+        } else if (video && video.requestFullscreen) {
+          await video.requestFullscreen();
+        } else {
+          alert("Full screen is not supported by this browser. Please open the video in Chrome.");
+        }
+      } catch (error) {
+        console.warn("Full-screen request was blocked by the browser:", error);
+      }
+    });
+  }
   const hideLoading = () => { if (loading) loading.classList.add("is-hidden"); };
   if (frame) {
     frame.addEventListener("load", () => window.setTimeout(hideLoading, 1200), { once: true });
