@@ -10,6 +10,7 @@
 - Publish date, schedule date/time, Published / Draft / Scheduled status
 - Lecture edit और delete
 - Cloudflare Worker API + D1 database scaffold
+- Shared lecture comments: सभी विद्यार्थियों के कमेंट Cloudflare D1 में सेव और सभी को दिखाई देते हैं
 - Admin key frontend में hardcode नहीं है; request पर `X-Admin-Key` header में जाता है
 
 ## Important
@@ -21,7 +22,7 @@ Frontend और API अलग origins पर हों तो `assets/app.js` �
 ## Cloudflare setup
 1. GitHub पर इस folder के files upload करें।
 2. Cloudflare Dashboard में D1 database बनाएं, नाम `thanos-db` रख सकते हैं।
-3. D1 Console में `worker/schema.sql` का SQL चलाएं।
+3. D1 Console में `worker/schema.sql` का पूरा SQL चलाएं। अगर पुराना database पहले से है, तब भी latest `schema.sql` दोबारा चलाएं; `IF NOT EXISTS` की वजह से मौजूदा tables सुरक्षित रहेंगी और shared comments table जुड़ जाएगी।
 4. Worker बनाकर `worker/worker.js` deploy करें।
 5. Worker settings में D1 binding जोड़ें: variable name `DB`, अपनी बनाई database चुनें।
 6. Worker Secrets में `ADMIN_KEY` नाम का मजबूत, अलग admin key सेट करें।
@@ -37,6 +38,7 @@ Frontend और API अलग origins पर हों तो `assets/app.js` �
 
 ## सीमाएँ / सुरक्षा नोट
 - यह project एक JSON document के रूप में hierarchy store करता है; छोटे/मध्यम content catalogue के लिए सरल तरीका है।
+- Shared comments के लिए नया `worker/worker.js` deploy करना और D1 में updated `worker/schema.sql` चलाना जरूरी है। पुराने Worker या schema पर comments सभी विद्यार्थियों को साझा नहीं होंगे। Student name अभी frontend से आता है; यह verified identity नहीं है।
 - Admin key browser sessionStorage में केवल current session के लिए रहती है और हर write request पर Worker से verify होती है। Admin key साझा न करें।
 - इस starter में public data GET endpoint पूरा catalogue देता है। निजी/paid lectures के लिए user login, permissions और signed/private media URLs अलग से जोड़ने होंगे।
 - Video URL के लिए इस version में external link खुलता है; embedded player support बाद में जोड़ा जा सकता है।
