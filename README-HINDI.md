@@ -43,3 +43,17 @@ Frontend और API अलग origins पर हों तो `assets/app.js` �
 - इस starter में public data GET endpoint पूरा catalogue देता है। निजी/paid lectures के लिए user login, permissions और signed/private media URLs अलग से जोड़ने होंगे।
 - Video URL के लिए इस version में external link खुलता है; embedded player support बाद में जोड़ा जा सकता है।
 - Schedule visibility browser/API data में मौजूद schedule timestamp पर आधारित है; admin द्वारा चुने गए समय से पहले scheduled lecture public listing में नहीं दिखेगा।
+
+## GitHub से Worker का automatic deployment
+अब `.github/workflows/deploy-worker.yml` workflow जोड़ा गया है। `main` branch में `worker/` के अंदर कोई file commit/push करने पर GitHub Actions अपने-आप नया Worker Cloudflare पर deploy करेगा। हर बार Dashboard में `worker.js` manually upload करने की जरूरत नहीं होगी।
+
+पहली बार GitHub repository में ये सेटिंग करें:
+1. Repository → Settings → Secrets and variables → Actions खोलें।
+2. **Repository secrets** में ये तीन secrets जोड़ें: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID`।
+3. **Variables** में `CORS_ORIGIN` जोड़ें और इसमें अपनी frontend website का exact origin दें, जैसे `https://your-site.pages.dev` (अंत में `/` न लगाएं)।
+4. Cloudflare में Worker का `ADMIN_KEY` secret पहले की तरह एक बार सेट करें। उसे GitHub file में न लिखें।
+5. `main` branch पर workflow file सहित project commit करें। फिर `worker/worker.js` में बदलाव करके push करें। GitHub → Actions में deployment का status दिखेगा।
+
+Cloudflare API token बनाते समय Workers Scripts के लिए Edit permission और संबंधित account access दें; D1 resource access भी दें यदि token policy में इसकी जरूरत हो। D1 database पहले से बनाकर उसका वास्तविक ID `D1_DATABASE_ID` secret में डालें। Workflow केवल Worker deploy करता है; `schema.sql` database में पहली बार/जब schema बदले तब D1 Console से अलग चलाना होगा।
+
+अगर आपकी default branch `main` नहीं है, तो `.github/workflows/deploy-worker.yml` में `branches` का नाम अपनी branch के अनुसार बदलें।
