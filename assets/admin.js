@@ -144,47 +144,6 @@ function formatDuration(value) {
   const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
   return h ? `${h}h ${m}m` : m ? `${m}m ${s}s` : `${s}s`;
 }
-async function loadAdminComments() {
-  const list = $("admin-comment-list");
-  const summary = $("comment-summary");
-  if (!list || !summary) return;
-  list.innerHTML = '<p class="muted">Loading comments…</p>';
-  try {
-    const result = await request("/api/admin/comments");
-    const comments = result.comments || [];
-    summary.textContent = `${comments.length} comments · Admin moderation`;
-    list.innerHTML = comments.length ? comments.map(c => `
-      <article class="admin-comment-card">
-        <div class="admin-comment-main">
-          <div class="admin-comment-meta"><strong>${esc(c.author || "Student")}</strong><span>${esc(formatVisitTime(c.createdAt))}</span></div>
-          <p>${esc(c.text)}</p>
-          <small>Lecture ID: ${esc(c.lectureId)} · Comment #${esc(c.id)}</small>
-        </div>
-        <button type="button" class="mini-btn danger" data-delete-comment="${esc(c.id)}">Delete</button>
-      </article>`).join("") : '<div class="empty">Abhi koi comment nahi hai.</div>';
-    list.querySelectorAll("[data-delete-comment]").forEach(button => {
-      button.addEventListener("click", async () => {
-        const id = button.dataset.deleteComment;
-        if (!confirm(`Comment #${id} ko sabhi students ke liye permanently delete karna hai?`)) return;
-        button.disabled = true;
-        button.textContent = "Deleting…";
-        try {
-          await request("/api/admin/comments/" + encodeURIComponent(id), { method: "DELETE" });
-          toast("Comment sabhi students ke liye delete ho gaya");
-          await loadAdminComments();
-        } catch (error) {
-          toast("Delete failed: " + error.message);
-          button.disabled = false;
-          button.textContent = "Delete";
-        }
-      });
-    });
-  } catch (error) {
-    summary.textContent = "Comments load nahi hue.";
-    list.innerHTML = `<p class="muted">${esc(error.message)} — Latest Worker deploy karein aur D1 mein lecture_comments table check karein.</p>`;
-  }
-}
-
 async function loadVisits() {
   const rows = $("visit-rows");
   const summary = $("visit-summary");
@@ -406,23 +365,22 @@ $("lecture-search").oninput = renderLectures;
 if ($("refresh-visits")) $("refresh-visits").onclick = loadVisits;
 
 function showAdminView(view) {
-  const views = { content: $("content-view"), analytics: $("analytics-view"), comments: $("comments-view") };
-  const buttons = { content: $("menu-content"), analytics: $("menu-analytics"), comments: $("menu-comments") };
-  Object.entries(views).forEach(([name, element]) => element?.classList.toggle("hidden", name !== view));
-  Object.entries(buttons).forEach(([name, button]) => {
-    if (!button) return;
-    const active = name === view;
-    button.classList.toggle("btn-primary", active);
-    button.classList.toggle("btn-light", !active);
-    button.setAttribute("aria-selected", String(active));
-  });
-  if (view === "analytics") loadVisits();
-  if (view === "comments") loadAdminComments();
+  const content = $("content-view"), analytics = $("analytics-view");
+  const contentButton = $("menu-content"), analyticsButton = $("menu-analytics");
+  if (!content || !analytics) return;
+  const isAnalytics = view === "analytics";
+  content.classList.toggle("hidden", isAnalytics);
+  analytics.classList.toggle("hidden", !isAnalytics);
+  contentButton?.classList.toggle("btn-primary", !isAnalytics);
+  contentButton?.classList.toggle("btn-light", isAnalytics);
+  analyticsButton?.classList.toggle("btn-primary", isAnalytics);
+  analyticsButton?.classList.toggle("btn-light", !isAnalytics);
+  contentButton?.setAttribute("aria-selected", String(!isAnalytics));
+  analyticsButton?.setAttribute("aria-selected", String(isAnalytics));
+  if (isAnalytics) loadVisits();
 }
 $("menu-content")?.addEventListener("click", () => showAdminView("content"));
 $("menu-analytics")?.addEventListener("click", () => showAdminView("analytics"));
-$("menu-comments")?.addEventListener("click", () => showAdminView("comments"));
-$("refresh-comments")?.addEventListener("click", loadAdminComments);
 
 function editLectureById(id) {
   for (const c of data.courses) for (const y of (c.years || [])) for (const s of (y.subjects || [])) for (const t of (s.teachers || [])) for (const ch of (t.chapters || [])) {
