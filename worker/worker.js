@@ -58,6 +58,26 @@ export default {
        return json({comments:result.results || []},200,origin);
      } catch(e) { return json({error:"Comments table missing. Run the latest schema.sql in D1."},500,origin); }
    }
+   // Admin-only moderation: list every comment across lectures.
+   if (url.pathname === "/api/admin/comments" && request.method === "GET") {
+     if (!adminOK(request,env)) return json({error:"Unauthorized admin key"},401,origin);
+     try {
+       const result = await env.DB.prepare("SELECT id, lecture_id AS lectureId, author, text, created_at AS createdAt FROM lecture_comments ORDER BY created_at DESC LIMIT 1000").all();
+       return json({comments:result.results || []},200,origin);
+     } catch(e) { return json({error:"Comments table missing. Run the latest schema.sql in D1."},500,origin); }
+   }
+   // Admin-only permanent deletion of one shared comment.
+   if (url.pathname.startsWith("/api/admin/comments/") && request.method === "DELETE") {
+     if (!adminOK(request,env)) return json({error:"Unauthorized admin key"},401,origin);
+     const rawId = url.pathname.slice("/api/admin/comments/".length);
+     if (!/^\d+$/.test(rawId)) return json({error:"Valid comment ID is required"},400,origin);
+     try {
+       const result = await env.DB.prepare("DELETE FROM lecture_comments WHERE id = ?").bind(Number(rawId)).run();
+       if (!result.meta || result.meta.changes === 0) return json({error:"Comment not found"},404,origin);
+       return json({ok:true,deletedId:Number(rawId)},200,origin);
+     } catch(e) { return json({error:"Could not delete comment. Check lecture_comments table."},500,origin); }
+   }
+
    if (url.pathname === "/api/comments" && request.method === "POST") {
      const b = await body(request);
      const lectureId = String(b?.lectureId || "").trim().slice(0,1000);
