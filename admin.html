@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="hi">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thanos Admin</title><link rel="stylesheet" href="assets/style.css?v=student-delete-1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thanos Admin</title><link rel="stylesheet" href="assets/style.css?v=comment-moderation-1"></head>
 <body class="admin-body">
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">S</span><span>Thanos<small>ADMIN CONSOLE</small></span></a><nav><a href="index.html">View Website ↗</a></nav></header>
 <main class="admin-wrap">
@@ -11,6 +11,7 @@
 <nav class="admin-menu" aria-label="Admin sections">
   <button type="button" class="btn btn-primary" id="menu-content" aria-selected="true">📚 Content Manager</button>
   <button type="button" class="btn btn-light" id="menu-analytics" aria-selected="false">👥 Student Analytics</button>
+  <button type="button" class="btn btn-light" id="menu-comments" aria-selected="false">💬 Manage Comments</button>
 </nav>
 <section id="content-view">
 <div class="admin-grid">
@@ -51,6 +52,13 @@
   <p class="muted analytics-note">Time is approximate. If browser/app closes abruptly or internet disconnects, exit time may be unavailable; last activity is used to estimate the session.</p>
 </section>
 </section>
+<section id="comments-view" class="hidden">
+  <section class="panel panel-wide student-analytics">
+    <div class="panel-title"><div><span class="eyebrow">COMMENT MODERATION</span><h2>Manage Comments</h2><p class="muted">Yahan se delete kiya gaya comment sabhi students ke liye permanently remove hoga.</p></div><button type="button" class="btn btn-light" id="refresh-comments">Refresh</button></div>
+    <div class="analytics-summary" id="comment-summary">Loading comments…</div>
+    <div id="admin-comment-list" class="admin-comment-list"><p class="muted">Loading…</p></div>
+  </section>
+</section>
 <p class="security-note">🔒 Write actions are checked by your Cloudflare Worker. Never place your admin key in public source code.</p>
 </section>
-</main><div id="toast" class="toast"></div><script src="assets/admin.js?v=student-delete-1"></script></body></html>
+</main><div id="toast" class="toast"></div><script src="assets/admin.js?v=comment-moderation-1"></script></body></html>

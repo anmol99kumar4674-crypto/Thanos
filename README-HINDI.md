@@ -57,3 +57,12 @@ Frontend और API अलग origins पर हों तो `assets/app.js` �
 Cloudflare API token बनाते समय Workers Scripts के लिए Edit permission और संबंधित account access दें; D1 resource access भी दें यदि token policy में इसकी जरूरत हो। D1 database पहले से बनाकर उसका वास्तविक ID `D1_DATABASE_ID` secret में डालें। Workflow केवल Worker deploy करता है; `schema.sql` database में पहली बार/जब schema बदले तब D1 Console से अलग चलाना होगा।
 
 अगर आपकी default branch `main` नहीं है, तो `.github/workflows/deploy-worker.yml` में `branches` का नाम अपनी branch के अनुसार बदलें।
+
+
+## Admin: Comments Delete / Moderation
+- Admin Panel mein login ke baad **Manage Comments** tab kholen.
+- Yahan sabhi lectures ke shared comments dikhte hain.
+- Delete button se comment D1 se permanently delete hota hai aur sabhi students ki list se hat jata hai.
+- Is feature ke liye latest `worker/worker.js`, `admin.html`, aur `assets/admin.js` deploy karein.
+- Worker deployment GitHub Actions se hoga jab `worker/` ki file main branch par commit hogi. GitHub Pages par admin UI files push karne par update hoti hain.
+- D1 mein existing `lecture_comments` table honi chahiye; schema mein koi destructive change nahi hai.
