@@ -20,3 +20,15 @@ CREATE TABLE IF NOT EXISTS student_visits (
 );
 CREATE INDEX IF NOT EXISTS idx_student_visits_started_at ON student_visits(started_at);
 CREATE INDEX IF NOT EXISTS idx_student_visits_student_name ON student_visits(student_name);
+
+
+-- Shared lecture comments. All students read/write this table through the Worker API.
+CREATE TABLE IF NOT EXISTS lecture_comments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  lecture_id TEXT NOT NULL,
+  author TEXT NOT NULL,
+  text TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_lecture_comments_lecture_created
+  ON lecture_comments(lecture_id, created_at DESC);

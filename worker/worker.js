@@ -49,6 +49,29 @@ export default {
      return json({error:"Method not allowed"},405,origin);
    }
 
+   // Public lecture comments are stored in D1 so every student sees the same discussion.
+   if (url.pathname === "/api/comments" && request.method === "GET") {
+     const lectureId = String(url.searchParams.get("lectureId") || "").trim().slice(0,1000);
+     if (!lectureId) return json({error:"lectureId is required"},400,origin);
+     try {
+       const result = await env.DB.prepare("SELECT id, lecture_id AS lectureId, author, text, created_at AS createdAt FROM lecture_comments WHERE lecture_id = ? ORDER BY created_at DESC LIMIT 500").bind(lectureId).all();
+       return json({comments:result.results || []},200,origin);
+     } catch(e) { return json({error:"Comments table missing. Run the latest schema.sql in D1."},500,origin); }
+   }
+   if (url.pathname === "/api/comments" && request.method === "POST") {
+     const b = await body(request);
+     const lectureId = String(b?.lectureId || "").trim().slice(0,1000);
+     const author = String(b?.author || "Student").trim().slice(0,100);
+     const commentText = String(b?.text || "").trim().slice(0,600);
+     if (!lectureId || !commentText) return json({error:"lectureId and comment text are required"},400,origin);
+     if (commentText.length > 600) return json({error:"Comment is too long"},400,origin);
+     const createdAt = new Date().toISOString();
+     try {
+       const result = await env.DB.prepare("INSERT INTO lecture_comments (lecture_id, author, text, created_at) VALUES (?, ?, ?, ?)").bind(lectureId,author || "Student",commentText,createdAt).run();
+       return json({ok:true,comment:{id:result.meta?.last_row_id,lectureId,author:author || "Student",text:commentText,createdAt}},201,origin);
+     } catch(e) { return json({error:"Could not save comment. Run the latest schema.sql in D1."},500,origin); }
+   }
+
    if (url.pathname === "/api/visit/start" && request.method === "POST") {
      const b = await body(request);
      const name = String(b?.name || "").trim().slice(0,100);
