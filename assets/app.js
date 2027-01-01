@@ -203,7 +203,8 @@ function renderInlinePlayer(lecture, course, year, subject, chapter, teacher) {
     back.onclick = () => renderLectures(course, year, subject, chapter, teacher);
   }
 
-  const isVideoFile = /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
+  // File-stream bot URLs often have extensionless /dl/<id> paths. Treat these as video sources too.
+  const isVideoFile = /\.(mp4|webm|ogg)(\?.*)?$/i.test(url) || /\/dl\/[^/?#]+(?:[?#].*)?$/i.test(url);
   grid.innerHTML = `
     <section class="inline-player-card">
       <div class="inline-player-top">
@@ -217,9 +218,18 @@ function renderInlinePlayer(lecture, course, year, subject, chapter, teacher) {
           <small>Please wait while the lecture player connects.</small>
         </div>
         ${isVideoFile
-          ? `<video controls playsinline preload="metadata" src="${safeUrl}">Your browser does not support video playback.</video>`
+          ? `<video id="lecture-video" controls playsinline preload="metadata" src="${safeUrl}">Your browser does not support video playback.</video>`
           : `<iframe class="player-embed" src="${safeUrl}" title="${esc(lecture.title || "Lecture video")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
       </div>
+      ${isVideoFile ? `<div class="video-tools">
+        <label class="video-speed-label" for="video-speed">Playback speed</label>
+        <select id="video-speed" class="video-speed-select" aria-label="Playback speed">
+          <option value="0.5">0.5x</option><option value="0.75">0.75x</option>
+          <option value="1" selected>1x Normal</option><option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2">2x</option>
+        </select>
+        <a class="btn btn-light video-download" href="${safeUrl}" target="_blank" rel="noopener noreferrer" download>⬇ Download video</a>
+      </div>` : ""}
       <div class="inline-player-footer">
         <span>${esc(chapter.name || chapter.title || "Chapter")}</span>
         <button type="button" class="btn btn-light" id="return-to-lectures">Back to lectures</button>
@@ -238,6 +248,8 @@ function renderInlinePlayer(lecture, course, year, subject, chapter, teacher) {
     // Do not leave our loading overlay forever if a cross-origin player is slow.
     window.setTimeout(hideLoading, 10000);
   } else if (video) {
+    const speed = byId("video-speed");
+    if (speed) speed.addEventListener("change", () => { video.playbackRate = Number(speed.value) || 1; });
     video.addEventListener("loadedmetadata", hideLoading, { once: true });
     video.addEventListener("canplay", hideLoading, { once: true });
     video.addEventListener("error", () => {

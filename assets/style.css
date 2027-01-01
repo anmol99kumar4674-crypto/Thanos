@@ -204,3 +204,10 @@ textarea{resize:vertical}
   .catalogue-actions { flex-wrap: wrap; justify-content: flex-end; }
   #change-course-btn { padding: 9px 12px; font-size: 12px; }
 }
+
+/* Video playback tools */
+.video-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:12px;background:#f5f7fb;border:1px solid var(--line,#e5eaf3);border-radius:12px}
+.video-speed-label{font-size:13px;font-weight:700;color:var(--ink,#24324a)}
+.video-speed-select{min-height:40px;padding:0 34px 0 12px;border:1px solid var(--line,#d8dfeb);border-radius:9px;background:#fff;color:var(--ink,#24324a);font:600 13px inherit}
+.video-download{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:40px}
+@media(max-width:520px){.video-tools{align-items:stretch}.video-speed-label{width:100%}.video-speed-select,.video-download{flex:1;min-width:0}}
